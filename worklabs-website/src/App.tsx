@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import Services from './pages/Services';
 import Solutions from './pages/Solutions';
 import Portfolio from './pages/Portfolio';
+import Discovery from './pages/Discovery';
 import About from './pages/About';
 import Audit from './pages/Audit';
 import Book from './pages/Book';
@@ -55,6 +56,9 @@ export default function App() {
             <Route path="/services" element={<Services />} />
             <Route path="/solutions" element={<Solutions />} />
             <Route path="/portfolio" element={<Portfolio />} />
+            {/* Sent to a named person rather than linked from the nav — it is
+                a form for somebody we are already talking to. */}
+            <Route path="/discovery" element={<Discovery />} />
             {/* /case-studies held invented clients and was removed. It is kept
                 as a redirect rather than deleted outright, because the URL has
                 been linked and indexed and a 404 loses that for nothing. */}
