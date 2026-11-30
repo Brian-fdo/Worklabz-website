@@ -72,6 +72,24 @@ export default function Audit() {
       // We still proceed with calculateROI so the user isn't stuck on the site
     }
 
+    // Our own endpoint, alongside the Make webhook rather than instead of it:
+    // it emails us the enquiry and sends the person the discovery form, so
+    // nobody has to remember to. Failures are swallowed for the same reason
+    // as above — the visitor should not be stuck because our mail is unwell.
+    try {
+      await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'Free audit',
+          ...formData,
+          submittedAt: new Date().toISOString(),
+        }),
+      });
+    } catch (error) {
+      console.error('Error notifying enquiry endpoint:', error);
+    }
+
     calculateROI();
   };
 

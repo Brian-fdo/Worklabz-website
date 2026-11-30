@@ -34,7 +34,26 @@ export default function Book() {
     } catch (error) {
       console.error('Error submitting form to webhook:', error);
     }
-    
+
+    // Our own endpoint, alongside the Make webhook: emails us the enquiry and
+    // sends them the discovery form automatically.
+    try {
+      await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'Book a consultation',
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          company: formData.company,
+          submittedAt: new Date().toISOString(),
+        }),
+      });
+    } catch (error) {
+      console.error('Error notifying enquiry endpoint:', error);
+    }
+
     setIsSubmitting(false);
     setIsBooked(true);
   };
