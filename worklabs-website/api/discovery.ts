@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { checkLimits, clientIp } from "./_rate-limit";
+import { checkLimits, clientIp } from "./_rate-limit.js";
 
 /**
  * Receives the discovery form and emails it to the enquiry mailbox.

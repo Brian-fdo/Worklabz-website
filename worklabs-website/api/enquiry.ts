@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import nodemailer from "nodemailer";
-import { checkLimits, clientIp, refundRecipient } from "./_rate-limit";
+import { checkLimits, clientIp, refundRecipient } from "./_rate-limit.js";
 
 /**
  * Somebody asked for an audit or a consultation. Tell us, and send them the
