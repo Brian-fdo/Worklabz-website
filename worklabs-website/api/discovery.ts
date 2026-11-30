@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { checkLimits, clientIp } from "./_rate-limit";
 
 /**
  * Receives the discovery form and emails it to the enquiry mailbox.
@@ -139,6 +140,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!name || !email) return res.status(400).json({ error: "Name and email are needed." });
   if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) {
     return res.status(400).json({ error: "That email address does not look right." });
+  }
+
+  // This one only ever writes to our own enquiry mailbox, so it cannot be
+  // used to mail-bomb a stranger — no recipient limit is needed. What it can
+  // be used for is flooding us and burning the sending quota, which the IP
+  // and global limits cover.
+  const verdict = checkLimits({
+    ip: clientIp(req.headers as Record<string, string | string[] | undefined>),
+    scope: "discovery",
+  });
+  if (!verdict.ok) {
+    res.setHeader("Retry-After", String(verdict.retryAfter));
+    return res.status(429).json({ error: `Please try again shortly — ${verdict.reason}.` });
   }
 
   const answered = SECTIONS.flatMap((s) => s.fields).filter(([k]) => present(body[k]).trim()).length;

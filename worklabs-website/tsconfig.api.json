@@ -1,0 +1,20 @@
+{
+  "//": "The serverless functions. tsconfig.app.json includes only src, so api/ was never typechecked locally — a broken function was only discovered by Vercel at deploy time, or by a 500 in production. `npm run typecheck` now covers both.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["api"]
+}

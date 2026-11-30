@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import nodemailer from "nodemailer";
+import { checkLimits, clientIp, refundRecipient } from "./_rate-limit";
 
 /**
  * Somebody asked for an audit or a consultation. Tell us, and send them the
@@ -123,6 +124,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: "That email address does not look right." });
   }
 
+  // Checked after validation so a malformed request cannot burn somebody
+  // else's allowance, and keyed on the recipient because this endpoint will
+  // email whoever the caller names.
+  const verdict = checkLimits({
+    ip: clientIp(req.headers as Record<string, string | string[] | undefined>),
+    recipient: email,
+    scope: "enquiry",
+  });
+  if (!verdict.ok) {
+    res.setHeader("Retry-After", String(verdict.retryAfter));
+    return res.status(429).json({ error: `Please try again shortly — ${verdict.reason}.` });
+  }
+
   const firstName = name.split(/\s+/)[0];
   let replySent = false;
   let replyProblem = "";
@@ -147,10 +161,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } catch (err) {
       replyProblem = err instanceof Error ? err.message : String(err);
       console.error("Auto-reply failed", err);
+      // Nothing reached them, so it should not count against their allowance
+      // — otherwise three failures lock a real customer out of being helped.
+      refundRecipient(email);
     }
   } else {
     replyProblem = "WORKLABZ_EMAIL / WORKLABZ_EMAIL_PASSWORD are not configured.";
     console.error(replyProblem);
+    refundRecipient(email);
   }
 
   // Then tell ourselves, including whether the reply went.
